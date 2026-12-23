@@ -1,0 +1,375 @@
+/* ============================================================
+   交易学习板 · 暖印 — 复刻 COMP0101 Exam Board 前端语言
+   暖羊皮纸 / 墨线硬阴影 / 板报衬线 / 红蓝黄绿紫五色点缀
+   内容与主站共享,本文件只属于 WARM 版。
+   ============================================================ */
+
+:root{
+  --ink:        #211d19;
+  --ink-soft:   #534d45;
+  --paper:      #fffaf0;          /* 面板纸白 */
+  --cream:      #f3ecd9;          /* 页面底 */
+  --cream-deep: #e9dfc9;          /* 侧栏 */
+  --panel:      #fffaf0;
+  --panel-soft: rgba(255,250,240,.85);
+  --line:       #383129;
+
+  --acc1: #e74b36;                /* 红 */
+  --acc2: #f2b735;                /* 黄 */
+  --acc2-soft: rgba(242,183,53,.20);
+  --acc3: #237fc2;                /* 蓝 */
+  --acc3-soft: rgba(35,127,194,.10);
+  --acc4: #24947d;                /* 绿 */
+  --acc5: #6657b9;                /* 紫 */
+
+  --good: #24947d;
+  --good-soft: rgba(36,148,125,.10);
+  --bad:  #e74b36;
+  --bad-soft: rgba(231,75,54,.08);
+
+  --hard: 5px 5px 0 var(--ink);
+  --hard-sm: 3px 3px 0 var(--ink);
+  --hard-acc: 6px 6px 0;
+
+  --disp: "Rockwell","Roboto Slab","Songti SC","Noto Serif SC",Georgia,serif;
+  --body: "Avenir Next","Nunito Sans","PingFang SC","Trebuchet MS","Segoe UI",sans-serif;
+}
+
+/* ---------- 基础 ---------- */
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:var(--body);
+  font-size:16.5px; line-height:1.62;
+  color:var(--ink);
+  background:var(--cream);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{ background:var(--acc2); color:var(--ink); }
+a{ color:var(--acc3); text-decoration-thickness:2px; text-underline-offset:3px; }
+
+::-webkit-scrollbar{ width:11px; height:11px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:var(--ink); border:3px solid var(--cream); border-radius:8px; }
+
+/* ---------- 背景装饰:静态、含蓄(呼应原版 hero 的圆与方) ---------- */
+.bg-geo{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.bg-geo i{ position:absolute; display:block; animation:none !important; }
+.bg-geo .g1{ width:38vmin; height:38vmin; border-radius:50%; background:var(--acc2);
+  top:-14vmin; right:-9vmin; opacity:.35; }
+.bg-geo .g2{ width:16vmin; height:16vmin; background:var(--acc1); opacity:.14;
+  bottom:6vh; right:4vw; transform:rotate(12deg); clip-path:none; }
+.bg-geo .g3{ display:none; }
+.bg-geo .g4{ width:20vmin; height:20vmin; border:1.4vmin solid var(--acc3); border-radius:50%;
+  background:transparent; bottom:-8vmin; left:32vw; opacity:.16; }
+.bg-geo .g5{ display:none; }
+.bg-geo .g6{ display:none; }
+
+/* ---------- 应用骨架 ---------- */
+.app-root{
+  position:relative; z-index:1;
+  display:flex; height:100vh; overflow:hidden;
+}
+
+/* 侧栏:暖米色编辑器风(数字目录) */
+.app-sidebar{
+  flex:0 0 280px; width:280px; height:100vh; overflow-y:auto;
+  background:var(--cream-deep); color:var(--ink);
+  border-right:3px solid var(--ink);
+  box-shadow:7px 0 0 rgba(33,29,25,.08);
+  transition:flex-basis .22s ease, width .22s ease;
+}
+.sidebar-collapsed .app-sidebar{ flex-basis:58px; width:58px; overflow:hidden; }
+.app-sidebar::-webkit-scrollbar-thumb{ background:var(--ink-soft); border-color:var(--cream-deep); }
+
+.app-brand{
+  padding:16px 18px 14px; background:var(--paper);
+  border-bottom:3px solid var(--ink);
+}
+.app-brand-1{
+  font-family:var(--body); font-weight:800; font-size:10.5px; letter-spacing:.3em;
+  color:var(--ink); text-transform:uppercase; opacity:.75;
+}
+.app-brand-2{
+  font-family:var(--disp); font-weight:900; font-size:23px; line-height:1.2; margin-top:4px;
+  color:var(--ink);
+}
+.app-brand-meta{ margin-top:6px; font-size:10.5px; letter-spacing:.06em; color:var(--ink); opacity:.62; }
+
+.sidebar-toggle{
+  background:var(--paper); color:var(--ink); border:2px solid var(--ink);
+  width:26px; height:26px; border-radius:0; cursor:pointer; font-weight:900;
+  box-shadow:2px 2px 0 var(--ink);
+  transition:transform .15s ease;
+}
+.sidebar-toggle:hover{ transform:translate(-1px,-1px); }
+.sidebar-collapsed-rail{ padding:12px 6px; display:flex; flex-direction:column; align-items:center; }
+.cm-ch-mini{
+  width:42px; padding:7px 0; margin-bottom:1px; text-align:center;
+  background:transparent; color:var(--ink); border:none; border-left:4px solid transparent;
+  font-family:var(--disp); font-weight:700; font-size:11px; cursor:pointer;
+}
+.cm-ch-mini.active{ background:var(--paper); }
+
+.cm-sidebar{ padding:6px 0 44px; }
+.cm-sidebar-title{
+  font-size:10px; letter-spacing:.34em; text-transform:uppercase; color:var(--ink-soft);
+  padding:12px 18px 6px;
+}
+.cm-ch{
+  display:flex; align-items:flex-start; gap:12px;
+  padding:13px 14px 13px 16px; cursor:pointer;
+  border-bottom:1px solid rgba(33,29,25,.2);
+  transition:background .15s ease;
+}
+.cm-ch:hover{ background:rgba(255,250,240,.66); }
+.cm-ch.active{
+  background:var(--paper);
+  box-shadow:inset 3px 0 0 var(--ink);
+}
+.cm-ch-no{
+  flex:0 0 26px; padding-top:1px;
+  font-family:var(--disp); font-weight:900; font-size:13.5px; letter-spacing:.02em;
+  color:var(--ink);
+}
+.cm-ch-body{ flex:1 1 auto; min-width:0; }
+.cm-ch-title{ font-weight:700; font-size:14px; color:var(--ink); line-height:1.35; }
+.cm-ch-sub{ font-size:10.5px; line-height:1.5; margin-top:3px; color:var(--ink-soft); opacity:.85; }
+.cm-ch-dot{
+  flex:0 0 auto; width:10px; height:10px; border-radius:50%;
+  border:1.6px solid var(--ink); margin-top:5px;
+}
+
+/* 主区:内容铺在纸上 */
+.app-main{ flex:1 1 auto; display:flex; flex-direction:column; height:100vh; min-width:0; background:var(--paper); }
+
+/* 通栏折页式 tab 条 */
+.app-topbar{
+  flex:0 0 auto; display:block;
+  padding:0; background:var(--cream-deep);
+  border-bottom:3px solid var(--ink);
+}
+.app-tabs{ display:flex; width:100%; gap:0; }
+.app-tab{
+  appearance:none; flex:1 1 0; justify-content:center; position:relative;
+  background:transparent; border:none; border-right:2px solid var(--ink);
+  padding:14px 8px 15px; cursor:pointer;
+  font-family:var(--body); font-weight:800; font-size:14px; color:var(--ink);
+  display:flex; align-items:center; gap:7px; white-space:nowrap;
+  transition:background .15s ease;
+}
+.app-tab:last-child{ border-right:none; }
+.app-tab:hover{ background:var(--paper); transform:none; box-shadow:none; }
+.app-tab.active{
+  background:var(--paper);
+  font-family:var(--disp); font-weight:900;
+}
+.app-tab.active::after{
+  content:""; position:absolute; left:22%; right:22%; bottom:5px; height:6px;
+  background:currentColor;
+}
+.app-tab-icon{ font-size:14px; }
+
+/* 章节 hero:编号砖 + 板报大标题 + 便签卡 */
+.wh-hero{
+  display:flex; gap:30px; align-items:flex-start;
+  max-width:1060px; margin:10px auto 34px;
+  padding:20px 0 30px;
+  border-bottom:3px solid var(--ink);
+}
+.wh-tile{
+  flex:0 0 auto; width:96px; height:96px; margin-top:10px;
+  display:flex; align-items:center; justify-content:center;
+  color:var(--paper); font-family:var(--disp); font-weight:900; font-size:33px; letter-spacing:.01em;
+  border:2px solid var(--ink); box-shadow:var(--hard);
+  transform:rotate(-4deg);
+}
+.wh-main{ flex:1 1 auto; min-width:0; }
+.wh-kicker{
+  font-weight:800; font-size:11.5px; letter-spacing:.3em; text-transform:uppercase;
+  color:var(--ink-soft);
+}
+.wh-title{
+  margin:8px 0 12px;
+  font-family:var(--disp); font-weight:900;
+  font-size:clamp(34px, 4.4vw, 54px); line-height:1.12; letter-spacing:.005em;
+  color:var(--ink);
+}
+.wh-sub{ font-size:16.5px; color:var(--ink-soft); line-height:1.72; max-width:620px; }
+.wh-note{
+  flex:0 0 250px; margin-top:10px;
+  background:#f4e3ac; border:2px solid var(--ink); box-shadow:var(--hard);
+  padding:15px 17px;
+  transform:rotate(1.6deg);
+}
+.wh-note-label{
+  color:var(--acc1); font-weight:800; font-size:10.5px; letter-spacing:.26em; text-transform:uppercase;
+  margin-bottom:7px;
+}
+.wh-note-text{ font-weight:700; font-size:13.5px; line-height:1.75; color:var(--ink); }
+@media (max-width:1180px){ .wh-note{ display:none; } }
+
+/* 内容区 */
+.app-content{
+  flex:1 1 auto; overflow-y:auto; overflow-x:hidden;
+  padding:34px 38px 90px;
+  scroll-behavior:smooth;
+}
+.app-content > *{ animation:rise .34s ease-out both; }
+@keyframes rise{
+  from{ opacity:0; transform:translateY(10px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+
+.app-content button{ transition:transform .14s ease, box-shadow .14s ease; }
+.app-content button:hover{ transform:translate(-2px,-2px); box-shadow:var(--hard-sm); }
+.app-content button:active{ transform:translate(0,0); box-shadow:none; }
+
+/* ---------- 概览 ov-* ---------- */
+.ov-wrap{ max-width:880px; margin:0 auto; }
+.ov-header{ display:none; } /* 章节身份已由 hero 承担 */
+.ov-no, .ov-title, .ov-sub{ display:none; }
+
+.ov-block{
+  position:relative; padding:24px 28px; margin-bottom:26px;
+  background:var(--cream); border:2px solid var(--ink);
+  box-shadow:var(--hard);
+}
+.ov-block-label{
+  display:block; margin:0 0 12px; padding:0;
+  background:transparent; color:var(--acc1);
+  font-family:var(--body); font-weight:800; font-size:11.5px; letter-spacing:.24em; text-transform:uppercase;
+}
+.ov-one-liner{ font-size:19px; line-height:1.75; font-weight:600; font-family:var(--disp); }
+.ov-why{ font-size:14.5px; line-height:1.95; }
+.ov-list{ margin:6px 0 0; padding-left:22px; font-size:14.5px; line-height:1.95; }
+.ov-list li::marker{ color:var(--acc1); font-weight:900; }
+
+.ov-path{ display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+.ov-path-step{
+  flex:1 1 170px; padding:13px 15px; cursor:pointer;
+  background:var(--cream); border:2px solid var(--ink);
+  transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.ov-path-step:hover{ transform:translate(-2px,-2px); box-shadow:var(--hard-sm); background:var(--paper); }
+.ov-path-label{ font-family:var(--disp); font-weight:700; font-size:14px; }
+.ov-path-sub{ font-size:11.5px; color:var(--ink-soft); margin-top:3px; line-height:1.5; }
+
+/* ---------- 文章 art-*:内容直接铺在纸上,不再套框 ---------- */
+.art-wrap{ max-width:880px; margin:0 auto; }
+.art-paper, .art-paper-full{
+  max-width:860px; margin:0 auto; padding:0 0 64px;
+  background:transparent; border:none; box-shadow:none;
+}
+.art-kicker{
+  font-family:var(--body); font-size:11.5px; font-weight:800; letter-spacing:.26em; text-transform:uppercase;
+  color:var(--acc1); margin-bottom:8px;
+}
+.art-title{
+  font-family:var(--disp); font-weight:900; font-size:27px; line-height:1.25; margin:0 0 8px;
+  color:var(--ink);
+}
+.art-title::after{
+  content:""; display:block; width:110px; height:8px; margin-top:12px;
+  background:var(--acc2);
+}
+
+.art-p{ font-size:15px; line-height:2.05; margin:14px 0; color:var(--ink); }
+/* 正文里反引号包起来的代码。pre-wrap 是关键: 保住 Python 缩进,
+   同时长行还能折行, 窄屏不会横向溢出。多行代码写成每行一对反引号,
+   行间用 \n(渲染成 <br>), 于是每行各自成一个 code 块。 */
+.art-code{
+  font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size:.92em; white-space:pre-wrap; word-break:break-word;
+  background:rgba(0,0,0,.055); border:1px solid rgba(0,0,0,.13);
+  border-radius:3px; padding:.1em .38em; color:var(--ink);
+}
+.art-h2{
+  position:relative; font-family:var(--disp); font-weight:900; font-size:29px; line-height:1.3;
+  margin:52px 0 16px; padding:0;
+  background:transparent; border:none; box-shadow:none; transform:none; display:block;
+}
+.art-h2::before{ display:none; }
+.art-h2::after{
+  content:""; display:block; width:76px; height:8px; margin-top:8px;
+  background:var(--acc2);
+}
+.art-h3{
+  font-family:var(--disp); font-weight:700; font-size:17px; margin:28px 0 8px; padding-left:0;
+  border-left:none; color:var(--ink);
+}
+.art-h3::before{ content:"§ "; color:currentColor; opacity:.5; font-weight:900; }
+.art-ul, .art-ol{ margin:12px 0; padding-left:24px; font-size:14.5px; line-height:1.95; }
+.art-ul li, .art-ol li{ margin:7px 0; }
+.art-ul li::marker{ content:"▪ "; color:var(--acc1); }
+.art-ol li::marker{ font-family:var(--disp); font-weight:700; color:var(--acc3); }
+
+.art-callout{
+  position:relative; margin:22px 0; padding:16px 20px;
+  background:var(--paper);
+  border:2px solid var(--ink); border-left:9px solid currentColor;
+  box-shadow:var(--hard-sm);
+  transform:rotate(-.35deg);
+  font-size:14.5px; line-height:1.9; font-weight:500;
+  clip-path:none;
+}
+.art-quote{
+  position:relative; margin:24px 0; padding:6px 18px 6px 22px;
+  font-family:var(--disp); font-size:16.5px; line-height:1.8; font-style:normal; color:var(--ink);
+  background:transparent; border:none; border-left:5px solid var(--acc2);
+}
+.art-quote::before{ display:none; }
+.art-formula{
+  margin:18px 0; padding:14px 18px; overflow-x:auto;
+  background:var(--cream-deep); color:var(--ink);
+  border:2px solid var(--ink); box-shadow:var(--hard-sm);
+}
+.art-formula .katex{ color:var(--ink); }
+.art-example{
+  margin:18px 0; padding:14px 18px;
+  background:var(--acc3-soft); border:2px solid var(--acc3);
+  font-size:14px; line-height:1.85;
+}
+.art-example-label{
+  display:inline-block; margin:0 8px 6px -4px; padding:2px 10px;
+  background:var(--acc3); color:var(--paper); font-weight:800; font-size:11.5px; letter-spacing:.12em;
+  transform:none;
+}
+.art-footer{ margin-top:42px; font-size:12px; color:var(--ink-soft); }
+
+/* ---------- 工具类 ---------- */
+.row{ display:flex; flex-direction:row; align-items:center; }
+.col{ display:flex; flex-direction:column; }
+.gap-4{ gap:4px; } .gap-12{ gap:12px; }
+.center{ text-align:center; }
+.bold{ font-weight:700; }
+.uppercase{ text-transform:uppercase; letter-spacing:.1em; }
+.cm-faint{ color:var(--ink-soft); opacity:.85; }
+.hand{ font-family:var(--disp); font-weight:700; }
+.hand-tight{ font-family:var(--disp); font-weight:700; }
+.t-12{ font-size:12px; } .t-13{ font-size:13px; } .t-14{ font-size:14px; }
+.t-16{ font-size:16px; } .t-18{ font-size:18px; } .t-20{ font-size:20px; }
+.t-22{ font-size:22px; } .t-26{ font-size:26px; } .t-32{ font-size:32px; } .t-40{ font-size:40px; }
+
+/* ---------- 批注覆写 ---------- */
+.anno-mark{
+  background:var(--acc2-soft) !important;
+  border-bottom:3px solid var(--acc1) !important;
+  border-radius:0 !important;
+}
+.anno-mark:hover{ background:rgba(242,183,53,.4) !important; }
+
+/* ---------- KaTeX ---------- */
+.katex{ font-size:1.05em; }
+.katex-display{ margin:1em 0; overflow-x:auto; overflow-y:hidden; }
+.katex-display > .katex{ font-size:1.18em; }
+
+/* ---------- 降噪 ---------- */
+@media (prefers-reduced-motion: reduce){
+  .app-content > *{ animation:none !important; }
+  *{ transition:none !important; }
+}
+
+.art-pre{background:#2d2a24;color:#e8e2d4;border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;margin:14px 0;tab-size:4}
+.art-pre code{background:none;color:inherit;padding:0;font-size:inherit}
