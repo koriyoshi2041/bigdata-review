@@ -3,7 +3,7 @@
   overview: {
     one_liner: "Hadoop 是谷歌几篇论文的开源实现，用一群廉价的普通机器存下并算完海量数据。它的核心是负责存的 HDFS 和负责算的 MapReduce，周围又长出一圈组件，各自补上一处不足，合起来就是 Hadoop 生态系统。",
     why: "后面六章讲的都是这个生态里的成员。先把每个组件「管什么、对应谷歌的哪项技术、解决什么问题」认清楚，后面就不会乱。这一章也是选择题的富矿：给一个功能选组件，给一个组件选功能。",
-    scope: { covers: "教材第 2 章 2.1–2.2 节、第 8 章 8.1 节。", skips: "2.3 节安装过程。考试不考编程，这里只在「展开」里保留课后习题问到的几个配置文件和进程名。" },
+    scope: { covers: "教材第 2 章 2.1–2.2 节、第 8 章 8.1 节。", skips: "2.3 节安装过程。考试不考编程，但老师的随堂小测问过端口、SSH 和格式化，所以在最后的「展开」里留了几条。" },
     links: [
       { to: "c4", text: "负责存储的核心 HDFS，以及 2.0 新增的 HA 和联邦。" },
       { to: "c7", text: "负责计算的核心 MapReduce。" },
@@ -84,23 +84,24 @@
         ["各组件和其他产品之间缺乏统一的数据交换中介", "**Kafka**，分布式发布订阅消息系统", "08"]], note: "前三行是 Hadoop 自身从 1.0 到 2.0 的改进，后四行是生态系统的新成员。" }],
       ["p", "这张表是第 04 章后半部分和第 08 章的提纲，现在只要知道「哪个问题由谁解决」，后面再看它们具体怎么做到。"],
       ["more", { title: "课后习题问到的安装知识：两种模式、配置文件、进程", body: [
-        ["p", "考试不考编程，这几条作为填空的保险看一眼。"],
+        ["p", "考试不考编程，这几条作为选择和填空的保险看一眼。老师的随堂小测里就有三道出自这里。"],
         ["ul", [
           "**单机模式**：Hadoop 只在一台机器上运行，存储用本地文件系统，没有用 HDFS。**伪分布式模式**：也在一台机器上，但存储采用 HDFS，名称节点和数据节点都在这台机器上，用来模拟一个小集群。**完全分布式**：名称节点和数据节点位于不同机器。",
           "Java 路径 JAVA_HOME：单机安装时写在环境变量文件 `~/.bashrc` 里；Hadoop 自己的环境配置文件是 `hadoop-env.sh`。",
           "HDFS 的地址和端口（fs.default.name，新版本叫 fs.defaultFS）在 `core-site.xml` 中设置；副本数 dfs.replication 在 `hdfs-site.xml` 中设置。",
-          "伪分布式启动 HDFS 后，用 jps 可以看到 **NameNode、DataNode、SecondaryNameNode** 三个进程。"]]
+          "伪分布式启动 HDFS 后，用 jps 可以看到 **NameNode、DataNode、SecondaryNameNode** 三个进程。",
+          "启动后用浏览器访问 `http://localhost:9870`，可以查看 HDFS 的状态。9870 是 Hadoop 3 的端口；9000 是客户端和名称节点通信用的端口，不是网页。",
+          "安装时要配置 **SSH 无密码登录**，因为名称节点要通过 SSH 登录到各台机器，启动上面的守护进程，而 Hadoop 没有提供输入密码的地方。",
+          "第一次启动前要执行 `hdfs namenode -format` 格式化。这个命令会清空名称节点保存的元数据，**不能反复执行**。"]]
       ] }],
       ["src", "8.1"]
     ]
   },
   questions: {
     items: [
-      { kind: "选择", q: "Hadoop 的两大核心组件是（　）", options: ["HDFS 和 MapReduce", "HDFS 和 HBase", "MapReduce 和 Hive", "HBase 和 ZooKeeper"], ans: "A", explain: "HDFS 负责分布式存储，MapReduce 负责分布式计算。" },
       { kind: "选择", q: "HDFS 是对谷歌哪项技术的开源实现？（　）", options: ["BigTable", "GFS", "Chubby", "Dremel"], ans: "B", explain: "GFS → HDFS，BigTable → HBase，Chubby → ZooKeeper，MapReduce → Hadoop MapReduce。" },
       { kind: "选择", q: "ZooKeeper 是针对谷歌（　）的开源实现。", options: ["GFS", "BigTable", "Pregel", "Chubby"], ans: "D", explain: "Chubby 是谷歌的分布式锁服务，ZooKeeper 提供类似的分布式协同服务。" },
       { kind: "选择", q: "需要把 MySQL 中的订单表导入 HDFS，最合适的工具是（　）", options: ["Sqoop", "Flume", "Pig", "Ambari"], ans: "A", explain: "Sqoop 是 SQL-to-Hadoop 的缩写，专门在关系数据库和 Hadoop 之间交换数据。Flume 采集的是日志。" },
-      { kind: "选择", q: "用于海量**日志**采集、聚合和传输的组件是（　）", options: ["Mahout", "Sqoop", "Flume", "Oozie"], ans: "C", explain: "Flume 由 Cloudera 提供，高可用、高可靠、分布式，专门收集日志。" },
       { kind: "选择", q: "下列关于 Hive 的说法，正确的是（　）", options: ["Hive 提供类似 SQL 的 HiveQL，可以转换为 MapReduce 任务运行", "Hive 是一种列式数据库", "Hive 是对谷歌 Chubby 的开源实现", "Hive 用于采集日志"], ans: "A", explain: "Hive 是基于 Hadoop 的数据仓库工具，学习门槛低，因为查询语言像 SQL。" },
       { kind: "选择", q: "提供聚类、分类、推荐等机器学习算法实现的 Hadoop 组件是（　）", options: ["Ambari", "Mahout", "Pig", "HBase"], ans: "B", explain: "Mahout 是机器学习算法库。Ambari 是集群安装和管理工具。" },
       { kind: "选择", q: "Hadoop 某个数据副本所在的机器损坏，系统仍能用其他副本正常对外服务，这主要体现了 Hadoop 的（　）", options: ["高效性", "高可扩展性", "高可靠性", "成本低"], ans: "C", explain: "冗余副本保证服务不中断，是高可靠性。如果题目说的是「自动将失败的任务重新分配」，那是高容错性。" },
@@ -130,7 +131,17 @@
       { kind: "简答", q: "Hadoop 1.0 的核心组件存在哪些不足？后来的优化与发展体现在哪两个方面？",
         points: ["写起来累：抽象层次低、表达能力有限、作业依赖要自己管理、难以看到整体逻辑", "跑起来慢：迭代效率低、实时性差", "资源浪费：Reduce 要等所有 Map 完成", "两个方面：核心组件自身的改进；生态系统其他组件的丰富"],
         answer: "不足主要有：抽象层次低，需要手工编写代码；表达能力有限，只有 Map 和 Reduce 两个函数；开发者要自己管理作业之间的依赖关系；难以看到程序的整体逻辑；执行迭代操作效率低，每次迭代都要反复读写 HDFS；资源浪费，Reduce 任务必须等待所有 Map 任务完成；实时性差，只适用于离线批处理。\n\n优化与发展体现在两个方面：一是 Hadoop 自身两大核心组件 HDFS 和 MapReduce 的架构改进，如 HDFS HA 解决单点失效、HDFS 联邦管理多个命名空间、YARN 负责资源管理；二是生态系统其他组件的不断丰富，如 Pig 解决抽象层次低的问题，Oozie 管理作业依赖，Tez 减少重复操作，Kafka 充当数据交换枢纽。",
-        explain: "七条不足归成「累、慢、浪费」三类就好记。两个方面分别对应教材里的两张表。" }
+        explain: "七条不足归成「累、慢、浪费」三类就好记。两个方面分别对应教材里的两张表。" },
+      {"kind":"选择","group":"老师的随堂小测","origin":"随堂小测","q":"Hadoop 的两大核心组件是（　）","options":["HBase 和 Hive","HDFS 和 MapReduce","YARN 和 ZooKeeper","Flume 和 Sqoop"],"ans":"B","explain":"HDFS 负责分布式存储，MapReduce 负责分布式计算。"},
+      {"kind":"选择","group":"老师的随堂小测","origin":"随堂小测","q":"Hadoop 2.0 中负责集群资源管理与任务调度的组件是（　）","options":["MapReduce","HDFS","YARN","Hive"],"ans":"C","explain":"YARN 是从 MapReduce 1.0 里分离出来的资源管理调度框架。细分的话，一个应用内部的任务调度由 ApplicationMaster 负责。"},
+      {"kind":"选择","group":"老师的随堂小测","origin":"随堂小测","q":"伪分布式模式下 HDFS 的 Web UI 访问地址为（　）","options":["http://localhost:8080","http://localhost:9870","http://localhost:9000","http://localhost:50070"],"ans":"B","explain":"Hadoop 3 是 9870，课件用的是 3.3.5。50070 是 Hadoop 2 及更早版本的端口，9000 是 HDFS 的通信端口。"},
+      {"kind":"选择","group":"老师的随堂小测","origin":"随堂小测","q":"下列哪个工具主要用于日志数据采集（　）","options":["Sqoop","Flume","Pig","Oozie"],"ans":"B","explain":"Flume 搬日志，Sqoop 搬关系数据库里的表，Pig 写脚本处理数据，Oozie 管理作业之间的依赖。"},
+      {"kind":"选择","group":"老师的随堂小测","origin":"随堂小测","q":"安装 Hadoop 配置 SSH 无密码登录的主要目的是（　）","options":["提高上网速度","加密业务数据","NameNode 可远程启动各节点守护进程","防止黑客攻击"],"ans":"C","explain":"名称节点要登录每台机器启动守护进程，Hadoop 没有提供输入密码的形式，所以要配置成无密码登录。"},
+      {"kind":"判断","group":"老师的随堂小测","origin":"随堂小测","q":"Hadoop 是用 C++ 语言开发的，不支持跨平台。","ans":false,"explain":"Hadoop 用 Java 开发，具有很好的跨平台特性。"},
+      {"kind":"判断","group":"老师的随堂小测","origin":"随堂小测","q":"Hadoop 3.0 最低要求 JDK 版本为 1.8。","ans":true,"explain":"Hadoop 2.0 基于 JDK 1.7，3.0 起最低要求 JDK 1.8。"},
+      {"kind":"判断","group":"老师的随堂小测","origin":"随堂小测","q":"Hive 是一个关系型数据库，可以实现数据实时随机读写。","ans":false,"explain":"Hive 是数据仓库工具，语言像 SQL，但查询会转换成 MapReduce 作业，延迟高，不适合实时读写。能实时随机读写的是 HBase。"},
+      {"kind":"判断","group":"老师的随堂小测","origin":"随堂小测","q":"`hdfs namenode -format` 是格式化 HDFS，可以频繁反复执行。","ans":false,"explain":"格式化会清空名称节点的元数据，原有的文件就找不回来了，一般只在第一次启动前执行一次。"},
+      {"kind":"判断","group":"老师的随堂小测","origin":"随堂小测","q":"单机模式会启动 HDFS 分布式文件系统。","ans":false,"explain":"单机模式使用本地文件系统。伪分布式和完全分布式才使用 HDFS。"}
     ]
   },
   cheatsheet: {

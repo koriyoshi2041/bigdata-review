@@ -1,5 +1,5 @@
 // data.jsx — 章节列表。正文由 chapters/<id>.js 写入 window.BD[id]
-// 顺序按理解的先后：先认识全貌，再按「存 → 算 → 看」走，和教材章节顺序不同
+// 顺序按理解的先后：先认识全貌，再按「存 → 算 → 看和用」走，和教材章节顺序不同；c12、c13 是课件里有、教材里没有的
 const LECTURE = ['#e74b36', '#237fc2', '#6657b9', '#b07c10', '#24947d'];
 const CHAPTERS = [{
   id: 'thread',
@@ -31,6 +31,12 @@ const CHAPTERS = [{
   group: '开始',
   title: '按章自测',
   sub: '各章精选选择、填空、简答 · 考前做一遍'
+}, {
+  id: 'class',
+  no: '课',
+  group: '开始',
+  title: '老师出过的题',
+  sub: '随堂小测 · HDFS 和 HBase 讨论题 · 群里的题'
 }, {
   id: 'c1',
   no: '01',
@@ -97,13 +103,35 @@ const CHAPTERS = [{
 }, {
   id: 'c10',
   no: '10',
-  group: '怎么看',
+  group: '怎么看，怎么用',
   title: '数据可视化',
-  sub: '概念 · 作用 · 五类工具 · 经典案例',
-  src: '第 14 章'
+  sub: '作用 · 五类工具 · 格式塔原则 · 选图',
+  src: '第 3 版第 14 章 + 课件'
+}, {
+  id: 'c11',
+  no: '11',
+  group: '怎么看，怎么用',
+  title: '大数据应用',
+  sub: '推荐系统 · 医疗 · 物流 · 金融 · 零售 · 安全',
+  src: '第 4 版第 14 章'
+}, {
+  id: 'c12',
+  no: '12',
+  group: '课件补充（书里没有）',
+  title: '数据预处理与降维',
+  sub: '抽样 · 标准化 · PCA · t-SNE · 特征选取',
+  src: '课件'
+}, {
+  id: 'c13',
+  no: '13',
+  group: '课件补充（书里没有）',
+  title: '分类与聚类',
+  sub: '决策树 · 随机森林 · XGBoost · K-Means · DBSCAN',
+  src: '课件'
 }];
+const FRONT = CHAPTERS.filter(c => c.group === '开始').length;
 CHAPTERS.forEach((c, i) => {
-  c.accent = i < 5 ? '#211d19' : LECTURE[(i - 5) % LECTURE.length];
+  c.accent = i < FRONT ? '#211d19' : LECTURE[(i - FRONT) % LECTURE.length];
 });
 const CONTENT = {};
 for (const c of CHAPTERS) CONTENT[c.id] = (window.BD || {})[c.id] || null;

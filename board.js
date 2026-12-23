@@ -5,8 +5,9 @@ const {
   useRef
 } = React;
 
-// 来源：'3.4;8.2' → 教材 3.4 节、8.2 节
+// 来源：'3.4;8.2' → 教材 3.4 节、8.2 节；'=…' 或以「课件」开头的原样显示
 function srcLabel(spec) {
+  if (/^(=|课件)/.test(spec || '')) return String(spec).replace(/^=/, '');
   return '教材 ' + String(spec || '').split(';').map(x => x.trim()).filter(Boolean).map(x => /^[\d.]+(–[\d.]+)?$/.test(x) ? x + ' 节' : x).join('、');
 }
 

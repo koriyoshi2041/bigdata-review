@@ -119,7 +119,8 @@ function App() {
     if (isNarrow()) setSidebarOpen(false);
   }, [chapter]);
   useEffectA(() => {
-    if (data && !tabHasContent(tab, data)) setTab(TABS.find(t => tabHasContent(t.id, data))?.id || 'overview');
+    // 用函数形式读最新的分栏，切章时上面刚指定的分栏不会被盖掉
+    setTab(cur => !data || tabHasContent(cur, data) ? cur : TABS.find(t => tabHasContent(t.id, data))?.id || 'overview');
     try {
       localStorage.setItem(LAST_KEY, JSON.stringify({
         ch: chapter,
@@ -281,7 +282,7 @@ function ChapterHero({
     className: "wh-main"
   }, /*#__PURE__*/React.createElement("div", {
     className: "wh-kicker"
-  }, ch.src ? '教材 · ' + ch.src : '复习板'), /*#__PURE__*/React.createElement("h1", {
+  }, !ch.src ? '复习板' : ch.src === '课件' ? '课件补充 · 教材里没有' : '教材 · ' + ch.src), /*#__PURE__*/React.createElement("h1", {
     className: "wh-title"
   }, ch.title), /*#__PURE__*/React.createElement("div", {
     className: "wh-sub"
