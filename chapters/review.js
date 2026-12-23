@@ -8,8 +8,8 @@
       { to: "thread", text: "全课地图、复习安排和答题方法。" },
       { to: "visual", text: "同样的顺序，用图看一遍。" },
       { to: "recall", text: "容易混的和必须背的，集中在一处。" },
-      { to: "class", text: "读完先做老师自己出的题。" },
-      { to: "drill", text: "再按章自测。" }
+      { to: "drill", text: "读完做这 78 道精选题。" },
+      { to: "class", text: "还有时间，做老师自己出的题。" }
     ],
     story_intro: "十二部分，顺着「存 → 算 → 看和用」往下走。",
     story: [
