@@ -208,3 +208,11 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--acc3); outline-
 .nlp-svg svg { width: 100%; max-width: 560px; }
 @media (max-width: 820px) { .app-content .bd-opt { font-size: 16px; } }
 @media (max-width: 820px) { .nlp-q-mark { width: auto; margin-left: auto; margin-top: 0; } .nlp-q-mark button { min-width: 52px; min-height: 40px; } }
+
+/* 精选题：每章开头的主线、每题后面的回顾 */
+.bd-open { margin: 0 0 18px; font-size: 14.5px; line-height: 1.95; }
+.bd-open p, .bd-recap p { margin: 0 0 8px; }
+.bd-recap { margin-top: 12px; padding: 10px 14px 4px; background: var(--panel-soft); border-left: 3px solid var(--line); font-size: 14.5px; line-height: 1.95; }
+@media (max-width: 820px) { .bd-open, .bd-recap { font-size: 16px; line-height: 1.9; } .bd-recap { padding: 8px 10px 2px; } }
+.nlp-q-next.bd-resume { margin: 0 0 16px; }
+.nlp-q { scroll-margin-top: 12px; }

@@ -261,6 +261,23 @@ function loadMarks() {
     return {};
   }
 }
+// 每章做到第几题，下次进来可以接着做
+const QPOS_KEY = 'bdboard:qpos';
+function loadPos() {
+  try {
+    return JSON.parse(localStorage.getItem(QPOS_KEY) || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+function savePos(chId, i) {
+  try {
+    localStorage.setItem(QPOS_KEY, JSON.stringify({
+      ...loadPos(),
+      [chId]: i
+    }));
+  } catch (e) {}
+}
 const LETTERS = 'ABCDEFGH';
 function ChoiceBody({
   item,
@@ -302,6 +319,7 @@ function ChoiceBody({
     ok: picked === item.ans,
     answer: item.ans,
     explain: item.explain,
+    recap: item.recap,
     onReset: () => {
       setPicked('');
       setDone(false);
@@ -332,13 +350,31 @@ function JudgeBody({
     ok: picked === item.ans,
     answer: item.ans ? '√' : '×',
     explain: item.explain,
+    recap: item.recap,
     onReset: () => setPicked(null)
   }));
+}
+
+// 精选题专用：答完以后，把这道题周围的考点接着讲完
+function Recap({
+  text
+}) {
+  if (!text) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "bd-recap"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "nlp-q-label"
+  }, "\u987A\u5E26\u56DE\u987E"), String(text).split(/\n\n/).map((p, i) => /*#__PURE__*/React.createElement(Rich, {
+    key: i,
+    tag: "p",
+    html: p
+  })));
 }
 function Verdict({
   ok,
   answer,
   explain,
+  recap,
   onReset
 }) {
   return /*#__PURE__*/React.createElement("div", {
@@ -348,6 +384,8 @@ function Verdict({
   }, ok ? '答对了' : '答错了，正确答案是 ' + answer), explain && /*#__PURE__*/React.createElement(Rich, {
     tag: "div",
     html: explain
+  }), /*#__PURE__*/React.createElement(Recap, {
+    text: recap
   }), /*#__PURE__*/React.createElement("button", {
     className: "nlp-q-next nlp-q-reset",
     onClick: onReset
@@ -381,20 +419,27 @@ function QuestionCard({
   index,
   accent,
   mark,
-  onMark
+  onMark,
+  onDone
 }) {
   const [step, setStep] = useState(0);
   const [shown, setShown] = useState({});
   const isBlank = item.kind === '填空';
   const nBlank = isBlank ? (item.q.match(/\[\[.+?\]\]/g) || []).length : 0;
   const allShown = isBlank && Object.values(shown).filter(Boolean).length >= nBlank;
-  const steps = isBlank || item.options || typeof item.ans === 'boolean' ? [] : [item.think && '思路', item.points && '要点', item.answer && '参考答案', item.explain && '讲解'].filter(Boolean);
+  const quick = !!item.recap; // 有回顾的简答一次展开：要点、完整答案（折叠）、讲解、回顾
+  const steps = isBlank || item.options || typeof item.ans === 'boolean' ? [] : quick ? ['要点'] : [item.think && '思路', item.points && '要点', item.answer && '参考答案', item.explain && '讲解'].filter(Boolean);
   const open = name => steps.indexOf(name) >= 0 && steps.indexOf(name) < step;
   const onResult = ok => {
+    onDone();
     if (!ok) onMark('再看');
   };
+  useEffect(() => {
+    if (allShown || step > 0) onDone();
+  }, [allShown, step]);
   return /*#__PURE__*/React.createElement("div", {
     className: "nlp-q",
+    id: 'q' + (index + 1),
     style: {
       borderLeftColor: accent
     }
@@ -437,6 +482,8 @@ function QuestionCard({
   }, item.explain && /*#__PURE__*/React.createElement(Rich, {
     tag: "div",
     html: item.explain
+  }), /*#__PURE__*/React.createElement(Recap, {
+    text: item.recap
   }), /*#__PURE__*/React.createElement("button", {
     className: "nlp-q-next nlp-q-reset",
     onClick: () => setShown({})
@@ -461,7 +508,22 @@ function QuestionCard({
     key: i
   }, /*#__PURE__*/React.createElement(Rich, {
     html: p
-  }))))), open('参考答案') && /*#__PURE__*/React.createElement("div", {
+  })))), quick && item.explain && /*#__PURE__*/React.createElement(Rich, {
+    tag: "div",
+    html: item.explain
+  })), quick && open('要点') && item.answer && /*#__PURE__*/React.createElement("details", {
+    className: "nlp-more"
+  }, /*#__PURE__*/React.createElement("summary", null, /*#__PURE__*/React.createElement("span", {
+    className: "nlp-more-tag"
+  }, "\u5C55\u5F00"), "\u5B8C\u6574\u7684\u53C2\u8003\u7B54\u6848"), /*#__PURE__*/React.createElement("div", {
+    className: "nlp-more-body"
+  }, String(item.answer).split(/\n\n/).map((p, i) => /*#__PURE__*/React.createElement(Rich, {
+    key: i,
+    tag: "p",
+    html: p
+  })))), quick && open('要点') && /*#__PURE__*/React.createElement(Recap, {
+    text: item.recap
+  }), open('参考答案') && /*#__PURE__*/React.createElement("div", {
     className: "nlp-q-part nlp-q-answer"
   }, /*#__PURE__*/React.createElement("div", {
     className: "nlp-q-label"
@@ -497,6 +559,7 @@ function QuestionsView({
     items = qs.items;
   const [marks, setMarks] = useState(loadMarks);
   const [filter, setFilter] = useState('全部');
+  const [last, setLast] = useState(() => loadPos()[chId]); // 只在进来时读一次
   const kinds = ['全部', ...Array.from(new Set(items.map(q => q.kind))), '再看'];
   const keyOf = q => (q.from || chId) + ':' + String(q.q).slice(0, 40);
   const setMark = (q, m) => {
@@ -533,7 +596,17 @@ function QuestionsView({
       borderColor: ch.accent
     } : {},
     onClick: () => setFilter(k)
-  }, k, k === '全部' ? ' ' + items.length : k === '再看' ? ' ' + again : ''))), known + again > 0 && /*#__PURE__*/React.createElement("p", {
+  }, k, k === '全部' ? ' ' + items.length : k === '再看' ? ' ' + again : ''))), filter === '全部' && last > 0 && last < items.length - 1 && /*#__PURE__*/React.createElement("button", {
+    className: "nlp-q-next bd-resume",
+    onClick: () => {
+      const el = document.getElementById('q' + (last + 2));
+      if (el) el.scrollIntoView({
+        block: 'start',
+        behavior: 'instant'
+      });
+      setLast(null);
+    }
+  }, "\u4E0A\u6B21\u505A\u5230\u7B2C ", last + 1, " \u9898\uFF0C\u63A5\u7740\u5F80\u4E0B\u505A \u2193"), known + again > 0 && /*#__PURE__*/React.createElement("p", {
     className: "nlp-src"
   }, "\u5171 ", items.length, " \u9898\uFF0C\u4F1A\u4E86 ", known, "\uFF0C\u518D\u770B ", again), shown.map(({
     q,
@@ -545,12 +618,22 @@ function QuestionsView({
     style: {
       borderBottomColor: ch.accent
     }
-  }, q.group), /*#__PURE__*/React.createElement(SectionErrorBoundary, null, /*#__PURE__*/React.createElement(QuestionCard, {
+  }, q.group), filter === '全部' && qs.opens && qs.opens[q.group] && (k === 0 || shown[k - 1].q.group !== q.group) && /*#__PURE__*/React.createElement("div", {
+    className: "bd-open"
+  }, qs.opens[q.group].split(/\n\n/).map((p, j) => /*#__PURE__*/React.createElement(Rich, {
+    key: j,
+    tag: "p",
+    html: p
+  })), /*#__PURE__*/React.createElement("a", {
+    className: "nlp-jump",
+    onClick: () => window.gotoChapterTab(q.from, 'tour')
+  }, "\u60F3\u7EC6\u770B\uFF0C\u53BB\u8FD9\u4E00\u7AE0\u7684\u300C\u7EB5\u89C8\u300D")), /*#__PURE__*/React.createElement(SectionErrorBoundary, null, /*#__PURE__*/React.createElement(QuestionCard, {
     item: q,
     index: i,
     accent: ch.accent,
     mark: marks[keyOf(q)],
-    onMark: m => setMark(q, m)
+    onMark: m => setMark(q, m),
+    onDone: () => savePos(chId, i)
   })))), shown.length === 0 && /*#__PURE__*/React.createElement("div", {
     className: "cm-faint",
     style: {

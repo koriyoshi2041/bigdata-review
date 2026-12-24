@@ -30,7 +30,7 @@ const CHAPTERS = [{
   no: '选',
   group: '开始',
   title: '精选题',
-  sub: '78 道 · 时间少就只做这里'
+  sub: '78 道，带回顾 · 过一遍就是复习一遍'
 }, {
   id: 'class',
   no: '课',
